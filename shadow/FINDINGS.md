@@ -1,0 +1,75 @@
+# Findings: shadow verification run 1 (2026-12-01)
+
+Machine-readable results: `shadow/results/mainnet_run1_summary.json`. The configuration
+(`shadow/configs/mainnet_run1.json`, SHA-256 `1d8db6fa…adffd`) was committed in `cffdf6f` before any evidence was
+collected.
+
+## Setup
+
+| Item | Value |
+|---|---|
+| Chain, origin domain | Ethereum mainnet (chain id 1), Hyperlane domain 1 |
+| Hook | `0x48e6c30b97748d1e2e03bf3e9fbe3890ca5f8cca`, codeHash pin `0x58e2…bfbe` (v0.1.0, Sourcify full match) |
+| Range | B0 = 26535037, B1 = 26535187 (150 blocks) |
+| Anchor | Block 26535187 `0x61808502…4012`: the `finalized` tag, with equal number and hash on PublicNode and dRPC. **Provider agreement, not consensus verification** |
+| Expected signer | `0x03c842db86A6A3E524D4a6615390c1Ea8E2b9541`, chosen by the experimenter. Its ValidatorAnnounce entry (unauthenticated `eth_call`) lists `s3://hyperlane-mainnet3-ethereum-validator-0/us-east-1`. Not evidence of set membership |
+
+## Results (MEASURED, `python3 -m shadow.replay …`)
+
+- **Range: VERIFIED.**
+  - Proven counts 332606 → 332622, so 16 insertions reconstructed.
+  - 16 log events, 0 duplicate records.
+  - 151 headers linked to the anchor.
+- **Published checkpoints:** 16 found, 16 compared.
+- **Outcomes:** `VERIFIED_MATCH` = 16. `CHECKPOINT_DISAGREEMENT`, `SIGNATURE_FAILURE`, `INVALID_EVIDENCE`,
+  `UNAVAILABLE` and `UNSUPPORTED` were all 0.
+- **Controls on a scratch copy of the live evidence:**
+  - one mutated message ID → `INVALID_EVIDENCE` (END_STATE);
+  - one altered published root → 15 `VERIFIED_MATCH` + 1 `CHECKPOINT_DISAGREEMENT`.
+- **Acquisition:** 27 requests in 24.6 s.
+  - PublicNode: 9/9 OK (headers in 7 batches, logs in 2 chunks).
+  - MEV Blocker: 2/2 OK (proofs at both blocks, first provider tried; dRPC and the others weren't needed).
+  - Validator S3: 16/16 HTTP 200.
+- **Local verification:** 0.075 s. Evidence size: 4.09 MB, mostly block JSON with transaction-hash lists.
+- These figures are from one run. They don't establish provider reliability.
+
+## Trust boundary
+
+| Status | Item |
+|---|---|
+| **Authenticated, relative to the anchor** | Headers, hook account and codeHash, tree count and frontier at B0 and B1 |
+| **Accepted through terminal agreement** | The ordered message IDs |
+| **Inferred** | Intermediate roots, under the v0.1.0 README assumptions |
+| **Trusted, not verified** | The anchor (provider agreement); the host running the tool; the choice of expected signer |
+| **Untrusted and only compared** | Validator checkpoint files; the RPC-reported block hash (a consistency check) |
+
+## Limitations
+
+- One run, one hook, one validator, 150 blocks.
+- Header support covers exactly one schema, and will reject the next fork that changes headers.
+- Proofs at B0 came from an archive-serving public endpoint. An operator's own reth node defaults to a proof window of
+  0; geth can't build proofs from its historical state (see the integration note).
+- No consensus verification, so the tool detects disagreement only relative to a provider-agreed anchor.
+- No daemon or alerting.
+- Upstream already has k-of-n RPC agreement in the validator, and a manual skill comparing validator S3 roots with the
+  relayer's tree. What differs here is that the comparison target is **proof-authenticated contract state**, not
+  another node's or the relayer's view.
+
+## Recommendation: **A**, worth proposing to maintainers as a read-only diagnostic tool (INFERRED)
+
+The experiment shows a third party can reproduce and check every published checkpoint in a range:
+- against proven hook state, relative to an explicit anchor;
+- with public data only;
+- in under 30 s of acquisition and well under 1 s of verification;
+- with no keys, and without touching any validator.
+
+**What would change this recommendation:**
+- **To C:** further runs show proofs at finalized depth are routinely unavailable from operator-runnable nodes
+  configured within reason; or a disagreement turns out to be our defect that the verifier can't detect; or
+  maintainers confirm an existing tool already compares published checkpoints with proof-authenticated state.
+- **To B:** maintainers say a diagnostic like this is only useful if it reads the validator's internal DB or uses
+  their anchor source. That is an architectural question needing their answer before more engineering.
+- **Strengthening A:** repeated runs across several validators and ranges, including large backfills, with every
+  outcome recorded.
+
+No maintainer interest, willingness to pay or production readiness is claimed.

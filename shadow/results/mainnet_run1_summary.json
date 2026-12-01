@@ -1,0 +1,333 @@
+{
+ "config": {
+  "b0": 26535037,
+  "b1": 26535187,
+  "anchor": {
+   "number": 26535187,
+   "hash": "0x6180850298c3eac3ab7646c37eaee9e09674fa84d3e8c074d23c008c532a4012",
+   "source": [
+    "https://ethereum-rpc.publicnode.com",
+    "https://eth.drpc.org"
+   ],
+   "trust_basis": "'finalized' tag block; number and hash equal on both providers at fix time. Provider agreement only; NOT consensus verification."
+  },
+  "hook": "0x48e6c30b97748d1e2e03bf3e9fbe3890ca5f8cca",
+  "code_hash": "0x58e2f8b90f45a9ec231e27271194d705eb41a04cc3f36859f2aed282a5bbbfbe",
+  "origin_domain": 1,
+  "expected_signer": "0x03c842db86A6A3E524D4a6615390c1Ea8E2b9541",
+  "checkpoint_base_url": "https://hyperlane-mainnet3-ethereum-validator-0.s3.us-east-1.amazonaws.com"
+ },
+ "config_sha256": "1d8db6fa67b41fa6d75e5ba450184fa82f53ff86c0aef3861131fe50cd8adffd",
+ "config_sha256_matches_collection": true,
+ "evidence_integrity_ok": true,
+ "evidence_bytes": 4089732,
+ "evidence_files": {
+  "checkpoints/checkpoint_332606_with_id.json": {
+   "sha256": "7f461bc9f509881fae2e41dff4e8a1059ab3fe84c4652ad70ef0cc7342cfd46c",
+   "bytes": 639
+  },
+  "checkpoints/checkpoint_332607_with_id.json": {
+   "sha256": "cc5b3ea67646b84a467ad4c71f692bc6ff944dd89dd7bff8168c896070b39938",
+   "bytes": 639
+  },
+  "checkpoints/checkpoint_332608_with_id.json": {
+   "sha256": "a6136c82954e9e4a68d5da0a2dd8c78d339d9bd5fba1bb26a3b71d51a3e5831a",
+   "bytes": 639
+  },
+  "checkpoints/checkpoint_332609_with_id.json": {
+   "sha256": "1f6f47de968e467414474c03bf01832b82a0cca2c4da75f08447835de62371d8",
+   "bytes": 638
+  },
+  "checkpoints/checkpoint_332610_with_id.json": {
+   "sha256": "695a592dedc2ee5dabfb6bf8193266bf388c4be3d049c3658bc29c3bf385d050",
+   "bytes": 639
+  },
+  "checkpoints/checkpoint_332611_with_id.json": {
+   "sha256": "af48076bda60274863db6a689875cf4dbcef1fc22fd1c67bb384830bcc779b88",
+   "bytes": 639
+  },
+  "checkpoints/checkpoint_332612_with_id.json": {
+   "sha256": "87301cfbf5e77389b88ecbd41f682d306f13174d5b51630684452be4e987e15d",
+   "bytes": 639
+  },
+  "checkpoints/checkpoint_332613_with_id.json": {
+   "sha256": "e6fd49ec98c0a8b679eb98244bdcf945283a62bebb72acb2813429404d54c0fa",
+   "bytes": 639
+  },
+  "checkpoints/checkpoint_332614_with_id.json": {
+   "sha256": "d870b6b1a57a65e47aaf24a18734c13f5946586fb358fac1a920326bb20e0b0e",
+   "bytes": 639
+  },
+  "checkpoints/checkpoint_332615_with_id.json": {
+   "sha256": "eea7bb7e6bceb4d500187c6da9bf4cb6ef89fdab9d895021e46400e1589ab66d",
+   "bytes": 638
+  },
+  "checkpoints/checkpoint_332616_with_id.json": {
+   "sha256": "fb2c8ccb9fd5e8047ae12bbd73fadbbffe4bc3dd3ac159a00d1a2cba9dbef72f",
+   "bytes": 639
+  },
+  "checkpoints/checkpoint_332617_with_id.json": {
+   "sha256": "96ee7d4c57d075b92b1ce73cf6c02c18481e17a6e57d3127a212a60d6b837b9f",
+   "bytes": 639
+  },
+  "checkpoints/checkpoint_332618_with_id.json": {
+   "sha256": "2be8646242ed57532009d59e9e37e116e77321fc9b8909938c74f40d5ff764a4",
+   "bytes": 639
+  },
+  "checkpoints/checkpoint_332619_with_id.json": {
+   "sha256": "b069483a249df317931ac1fef031428009237542d89770d1b638261421b0f172",
+   "bytes": 639
+  },
+  "checkpoints/checkpoint_332620_with_id.json": {
+   "sha256": "b3ca2b23424f5d8bf51daacfade18685717edc525e3a01aae8d5b24187a2feba",
+   "bytes": 638
+  },
+  "checkpoints/checkpoint_332621_with_id.json": {
+   "sha256": "d10ccbcb361c557b59f7e228bc0cb6e66fae9548b8e6ccc67ff5bc8c025aa0fe",
+   "bytes": 639
+  },
+  "headers.json": {
+   "sha256": "49f2f4d35d4bcfc340cc8298d9e160146cb50fb063adcdc9c20d191ac436624d",
+   "bytes": 3983280
+  },
+  "logs.json": {
+   "sha256": "2e1d6d538bf820053e97361868cfab1abf8609c9ebc931f7aca23b08b3ded49d",
+   "bytes": 9305
+  },
+  "proofs.json": {
+   "sha256": "f20adb810f8ac821af02dbaaa977cdc5abb994735a8e673f7f1d2f93116f508e",
+   "bytes": 86926
+  }
+ },
+ "acquisition_versions": {
+  "python": "3.12.13",
+  "packages": {
+   "rlp": "5.0.0",
+   "trie": "4.0.0",
+   "eth-hash": "0.8.0",
+   "eth-keys": "0.8.0",
+   "eth-abi": "6.0.0"
+  }
+ },
+ "acquisition": {
+  "started": "2026-12-01T12:27:34Z",
+  "seconds": 24.62,
+  "requests": 27,
+  "by_host": {
+   "ethereum-rpc.publicnode.com": {
+    "attempts": 9,
+    "ok": 9,
+    "failed": 0,
+    "bytes": 3922260
+   },
+   "rpc.mevblocker.io": {
+    "attempts": 2,
+    "ok": 2,
+    "failed": 0,
+    "bytes": 86444
+   },
+   "hyperlane-mainnet3-ethereum-validator-0.s3.us-east-1.amazonaws.com": {
+    "attempts": 16,
+    "ok": 16,
+    "failed": 0,
+    "bytes": 10221
+   }
+  },
+  "status": {
+   "headers": "ok",
+   "proofs": "ok",
+   "logs": "ok"
+  },
+  "provider_attempts": [
+   {
+    "what": "headers",
+    "provider": "https://ethereum-rpc.publicnode.com",
+    "ok": true
+   },
+   {
+    "what": "headers",
+    "provider": "https://ethereum-rpc.publicnode.com",
+    "ok": true
+   },
+   {
+    "what": "headers",
+    "provider": "https://ethereum-rpc.publicnode.com",
+    "ok": true
+   },
+   {
+    "what": "headers",
+    "provider": "https://ethereum-rpc.publicnode.com",
+    "ok": true
+   },
+   {
+    "what": "headers",
+    "provider": "https://ethereum-rpc.publicnode.com",
+    "ok": true
+   },
+   {
+    "what": "headers",
+    "provider": "https://ethereum-rpc.publicnode.com",
+    "ok": true
+   },
+   {
+    "what": "headers",
+    "provider": "https://ethereum-rpc.publicnode.com",
+    "ok": true
+   },
+   {
+    "what": "proof@26535037",
+    "provider": "https://rpc.mevblocker.io",
+    "ok": true
+   },
+   {
+    "what": "proof@26535187",
+    "provider": "https://rpc.mevblocker.io",
+    "ok": true
+   },
+   {
+    "what": "logs 26535038-26535137",
+    "provider": "https://ethereum-rpc.publicnode.com",
+    "ok": true
+   },
+   {
+    "what": "logs 26535138-26535187",
+    "provider": "https://ethereum-rpc.publicnode.com",
+    "ok": true
+   }
+  ]
+ },
+ "local_verification_seconds": 0.078,
+ "range_outcome": "VERIFIED",
+ "c0": 332606,
+ "c1": 332622,
+ "insertions": 16,
+ "headers": 151,
+ "log_info": {
+  "events": 16,
+  "duplicate_records_collapsed": 0
+ },
+ "end_root": "0x099e095090e7cdd1d589f3693f503be70d379f87422011b070c960f827944a29",
+ "checkpoints_found": 16,
+ "counts": {
+  "VERIFIED_MATCH": 16,
+  "CHECKPOINT_DISAGREEMENT": 0,
+  "SIGNATURE_FAILURE": 0,
+  "INVALID_EVIDENCE": 0,
+  "UNAVAILABLE": 0,
+  "UNSUPPORTED": 0
+ },
+ "results": [
+  {
+   "index": 332606,
+   "outcome": "VERIFIED_MATCH",
+   "reasons": [],
+   "derived_root": "0x27decec238706e9146ee1a72eb367424a4189e03f8d15ad769fc899073a4a4cf",
+   "derived_message_id": "0x9811bb258ffe0d8a187b5ac7e892e0838afad8748306b913682e409a0abd5095"
+  },
+  {
+   "index": 332607,
+   "outcome": "VERIFIED_MATCH",
+   "reasons": [],
+   "derived_root": "0x30cf560f5ba8049305c69b32cb260a842a9eb23dda39ae1eef25d2ea6d36bc45",
+   "derived_message_id": "0xf7927e2238d3fe75004c8dd642fdfe0a7769afde36ea334094be4cdb17e8e4c9"
+  },
+  {
+   "index": 332608,
+   "outcome": "VERIFIED_MATCH",
+   "reasons": [],
+   "derived_root": "0x10899f221d772f099691710545c36f7b07652eaef4b45c677f6d32e1013656a9",
+   "derived_message_id": "0x99afd9c24df58bcc6cf56b794eea4b4ab06b4a986eae982854086fbc98d9138f"
+  },
+  {
+   "index": 332609,
+   "outcome": "VERIFIED_MATCH",
+   "reasons": [],
+   "derived_root": "0x19b4edc82fd080430fc5a3d2d272a42f8e2e4711e3b69c4f0058693f0b503d84",
+   "derived_message_id": "0x841cc3bab74abb722a6b2a111d2affbe6f4c0df72a386cc4bf8255ec89ca1ab2"
+  },
+  {
+   "index": 332610,
+   "outcome": "VERIFIED_MATCH",
+   "reasons": [],
+   "derived_root": "0x5e27af614c216bcab9f02c880000a4aa466deb6db8f8b2a2c9ca002ac9b66ed1",
+   "derived_message_id": "0xee50b2296d5229115aaa04e38431504696d1017b98c3ce1684bbee73da6dce9c"
+  },
+  {
+   "index": 332611,
+   "outcome": "VERIFIED_MATCH",
+   "reasons": [],
+   "derived_root": "0xfa24bff6383b74def3b97006d7043302e96db54438f286f3ebd198add2dc2a4c",
+   "derived_message_id": "0xc3b34d4d444d33604d66730c12dae5ab2c9a06866eeb2f41da825acd6d8c088f"
+  },
+  {
+   "index": 332612,
+   "outcome": "VERIFIED_MATCH",
+   "reasons": [],
+   "derived_root": "0x2f273485a0b822feebb814dd6f46b18aa1a28243708e5c14c0c626667d64f017",
+   "derived_message_id": "0x774a292e212a6623619c511a8f2f6f05f42364a287511c74ff84a80817eda010"
+  },
+  {
+   "index": 332613,
+   "outcome": "VERIFIED_MATCH",
+   "reasons": [],
+   "derived_root": "0x2971bad8a89781abf8a3c9b2e420e34a1fdd774cc122a3fb3528bda18b829667",
+   "derived_message_id": "0x83d8bf3749875c09e783c6da6d3abf0a1cfb21e2d4171a4144332c7576395b01"
+  },
+  {
+   "index": 332614,
+   "outcome": "VERIFIED_MATCH",
+   "reasons": [],
+   "derived_root": "0xf1dc25b2dbfb78e59031a0a097259cc3549304d899e3e6622baf43af64f47ec0",
+   "derived_message_id": "0xe968da2c1195558eb301c716f1de59d3964eb533937e019aaf8925740e29991b"
+  },
+  {
+   "index": 332615,
+   "outcome": "VERIFIED_MATCH",
+   "reasons": [],
+   "derived_root": "0x31f3a40225c0744dd99bc734074b88bc7ebb06f8b438121dbd5cc9eb20b3767a",
+   "derived_message_id": "0x03dabc05772eb0a3206f2b094ba27638f039867ed22e805d4fcba525f5434e3e"
+  },
+  {
+   "index": 332616,
+   "outcome": "VERIFIED_MATCH",
+   "reasons": [],
+   "derived_root": "0x9b519a011d6e926eccd050023ddbbcfe92862438193e31d30c8d920ed28e12c0",
+   "derived_message_id": "0xa844e05fecca5495f8b54580b3e6d409561f24542972beed99080deeb2025017"
+  },
+  {
+   "index": 332617,
+   "outcome": "VERIFIED_MATCH",
+   "reasons": [],
+   "derived_root": "0x76d792901b0d4e7b8fa9f44e455db8daa060b52fc2cf3ad704070ccd7464a0fb",
+   "derived_message_id": "0xffc082c055d9a97d810bc41deb4f46f40b5879e6e97d327f47455df8d073a25b"
+  },
+  {
+   "index": 332618,
+   "outcome": "VERIFIED_MATCH",
+   "reasons": [],
+   "derived_root": "0x6c3800aa25540e42c7d9850f1e59877cbb6fa0864d5fdb920f65ef37d98014f5",
+   "derived_message_id": "0xb8b0f2ce82c379f2b714a7b2b3ab8435af4830cd79426ecce750bff1ae37fd4e"
+  },
+  {
+   "index": 332619,
+   "outcome": "VERIFIED_MATCH",
+   "reasons": [],
+   "derived_root": "0xbf479c9c0628e0f43271ce359583cc742012984b67ed1957aa89cd6b8e9b76f6",
+   "derived_message_id": "0x5c9910b3c7fa234cb3cc6ed6ca6f1e37f0a62de4493ded699a96eeba8adad172"
+  },
+  {
+   "index": 332620,
+   "outcome": "VERIFIED_MATCH",
+   "reasons": [],
+   "derived_root": "0x4400d9494da107f6b4d95fa1e4ac86fcdc1df7f066cbff66d54526ffcde330d4",
+   "derived_message_id": "0xd6f1ecbb6e02781d0a55edab89d82317beed3ff5ebd078e55336a8552377edcb"
+  },
+  {
+   "index": 332621,
+   "outcome": "VERIFIED_MATCH",
+   "reasons": [],
+   "derived_root": "0x099e095090e7cdd1d589f3693f503be70d379f87422011b070c960f827944a29",
+   "derived_message_id": "0xce3ad77b412c3da9342d9450708d10b70aff9ad33dd2ddb2f1e194d424c4894f"
+  }
+ ]
+}

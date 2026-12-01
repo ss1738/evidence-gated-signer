@@ -43,6 +43,7 @@ def main(argv=None):
         config_sha256_matches_collection=manifest["config_sha256"] == hashlib.sha256(
             Path(a.config).read_bytes()).hexdigest(),
         evidence_integrity_ok=all(integrity.values()), evidence_bytes=evidence_bytes,
+        evidence_files=manifest["files"], acquisition_versions=manifest.get("versions"),
         acquisition=dict(started=manifest["started"], seconds=manifest["acquisition_seconds"],
                          requests=manifest["requests"]["requests"], by_host=manifest["requests"]["by_host"],
                          status={k: v for k, v in manifest["status"].items() if k != "checkpoints"},
