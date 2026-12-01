@@ -25,6 +25,11 @@ python3 -m venv .venv
 
 `--altered-leaf` prints `REJECTED (END_STATE): replayed frontier != proven B1 frontier` and `signing calls: 0`.
 
+**Troubleshooting:** if no pre-built wheel matches your Python version, pip builds that dependency from its
+hash-pinned source distribution, which needs a C compiler. In one fresh-clone check on Python 3.15.0 (macOS arm64),
+`ckzg` was built this way and installation succeeded. Python 3.12 remains the stated requirement; other versions are
+not supported claims.
+
 ## What the guarantee is, and is not
 
 **Trusted anchor.** The configuration fixes one Ethereum block (number, hash). For the bundled fixture, that block's
