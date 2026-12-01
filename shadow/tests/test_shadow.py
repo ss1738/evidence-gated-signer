@@ -364,3 +364,93 @@ def test_released_verifier_unchanged():
                            "tests"], capture_output=True)
     assert diff.returncode == 0, "released verifier, fixtures or default tests differ from v0.1.0"
     assert re.search(r"testpaths\s*=\s*tests", (ROOT / "pytest.ini").read_text())
+
+
+# ---------------------------------------------------------------- run status and exit codes (regression)
+def test_range_failure_leaves_per_index_counts_at_zero():
+    cfg, headers, proofs, logs, cps = case()
+    s = run(cfg, headers, proofs, logs[:-1], cps)
+    assert s["range_outcome"] == "UNAVAILABLE" and all(v == 0 for v in s["counts"].values())
+    assert C.run_status(s) == ("UNAVAILABLE", 2)
+
+
+def test_zero_insertions_is_unavailable_not_invalid_evidence():
+    cfg, headers, proofs, _, cps = case()
+    cfg["b0"] = cfg["b1"]
+    s = run(cfg, headers, {str(cfg["b1"]): proofs[str(cfg["b1"])]}, [], cps)
+    assert s["range_outcome"] == "UNAVAILABLE" and "no insertions" in s["range_reason"]
+
+
+def _replay_case(tmp_path, mutate):
+    from shadow import replay
+    cfg, headers, proofs, logs, cps = case()
+    mutate(cfg, headers, proofs, logs, cps)
+    cfg_path = tmp_path / "cfg.json"
+    cfg_path.write_text(json.dumps(cfg))
+    _write_evidence(tmp_path / "ev", headers, proofs, logs, cps, cfg_path)
+    out = tmp_path / "summary.json"
+    code = replay.main(["--config", str(cfg_path), "--evidence", str(tmp_path / "ev"), "--summary", str(out)])
+    return code, json.loads(out.read_text())
+
+
+def _alter_root(cfg, headers, proofs, logs, cps):
+    i = sorted(cps)[0]
+    doc = json.loads(cps[i])
+    doc["value"]["checkpoint"]["root"] = "0x" + "11" * 32
+    cps[i] = json.dumps(doc).encode()
+
+
+def _drop_checkpoint(cfg, headers, proofs, logs, cps):
+    cps[sorted(cps)[1]] = None
+
+
+def _mutate_leaf(cfg, headers, proofs, logs, cps):
+    d = logs[1]["data"]
+    logs[1]["data"] = d[:65] + ("0" if d[65] != "0" else "1") + d[66:]
+
+
+@pytest.mark.parametrize("mutate,status,code", [
+    (lambda *a: None, "COMPLETE_MATCH", 0),
+    (_alter_root, "FINDINGS", 1),
+    (_drop_checkpoint, "INCOMPLETE", 2),
+    (_mutate_leaf, "INVALID_EVIDENCE", 3),
+])
+def test_replay_exit_code_and_run_status(tmp_path, mutate, status, code):
+    got_code, s = _replay_case(tmp_path, mutate)
+    assert (got_code, s["run_status"], s["exit_code"]) == (code, status, code)
+
+
+def test_partial_match_never_reports_complete(tmp_path):
+    code, s = _replay_case(tmp_path, _drop_checkpoint)
+    assert s["counts"]["VERIFIED_MATCH"] == 2 and s["run_status"] != "COMPLETE_MATCH" and code != 0
+
+
+def test_evidence_changed_after_collection_is_input_mismatch(tmp_path):
+    from shadow import replay
+    cfg, headers, proofs, logs, cps = case()
+    cfg_path = tmp_path / "cfg.json"
+    cfg_path.write_text(json.dumps(cfg))
+    _write_evidence(tmp_path / "ev", headers, proofs, logs, cps, cfg_path)
+    (tmp_path / "ev" / "logs.json").write_text(json.dumps(logs) + " ")  # same content, different bytes
+    out = tmp_path / "s.json"
+    assert replay.main(["--config", str(cfg_path), "--evidence", str(tmp_path / "ev"), "--summary", str(out)]) == 3
+    assert json.loads(out.read_text())["run_status"] == "INPUT_MISMATCH"
+
+
+def test_collect_reports_incomplete_with_exit_2(tmp_path, monkeypatch):
+    from shadow import collect
+
+    class FailingClient(net.Client):
+        def _attempt(self, req, what):
+            self.log.append(dict(what=what, url=req.full_url, status=503, bytes=0, seconds=0))
+            raise net.Unavailable(f"{what}: HTTP 503")
+
+        def rpc_batch(self, url, calls, what):
+            self._attempt(type("R", (), {"full_url": url})(), what)
+    monkeypatch.setattr(collect, "Client", FailingClient)
+    cfg, *_ = case()
+    cfg_path = tmp_path / "cfg.json"
+    cfg_path.write_text(json.dumps(cfg))
+    assert collect.main(["--config", str(cfg_path), "--out", str(tmp_path / "out")]) == 2
+    m = json.loads((tmp_path / "out" / "manifest.json").read_text())
+    assert m["complete"] is False and m["status"]["headers"] == "unavailable"

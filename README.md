@@ -133,6 +133,12 @@ Consensus or light-client verification; anchor updates or rollback protection; h
 production key support; Hyperlane agent integration (the agent's signer interface takes a bare hash); other chains or
 hooks; any policy language. One recorded 3-leaf range is the only mainnet fixture.
 
+## Experimental: read-only shadow verification
+
+`shadow/` is an **experimental** diagnostic, outside the v0.1.0 interface. It collects live evidence for a bounded
+range, verifies it with the released verifier, and compares the result with a validator's published checkpoints. It
+never signs. See `shadow/README.md`.
+
 ## Development and review status
 
 Developed with AI assistance. Validation includes the documented tests and recorded fixtures. This project has not

@@ -3,7 +3,11 @@
   python3 -m shadow.replay --config shadow/configs/<name>.json --evidence ~/.cache/evsigner-shadow/<name> \
       [--summary shadow/results/<name>.json]
 
-Makes no network requests and invokes no signer.
+Makes no network requests and invokes no signer. The summary is written for every run, with an explicit run_status.
+
+Exit codes: 0 COMPLETE_MATCH (every inserted index VERIFIED_MATCH); 1 FINDINGS (an authenticated disagreement or a
+signature failure); 2 incomplete (UNAVAILABLE / UNSUPPORTED, at range or index level); 3 INVALID_EVIDENCE or
+INPUT_MISMATCH (evidence or config differ from the collection manifest).
 """
 from __future__ import annotations
 
@@ -13,7 +17,7 @@ import json
 import time
 from pathlib import Path
 
-from .compare import OUTCOMES, evaluate
+from .compare import OUTCOMES, evaluate, run_status
 
 
 def main(argv=None):
@@ -49,7 +53,11 @@ def main(argv=None):
                          status={k: v for k, v in manifest["status"].items() if k != "checkpoints"},
                          provider_attempts=manifest["provider_attempts"]),
         local_verification_seconds=verify_s, **summary)
+    status, code = run_status(summary, inputs_ok=summary["evidence_integrity_ok"]
+                              and summary["config_sha256_matches_collection"])
+    summary = dict(run_status=status, exit_code=code, **summary)
     counts = summary["counts"]
+    print(f"RUN STATUS: {status} (exit {code})")
     print(f"range: {summary['range_outcome']}"
           + (f" ({summary.get('range_reason')})" if summary.get("range_reason") else
              f"; counts {summary['c0']} -> {summary['c1']}; insertions {summary['insertions']}; "
@@ -60,7 +68,7 @@ def main(argv=None):
           f"{summary['evidence_integrity_ok']}")
     if a.summary:
         Path(a.summary).write_text(json.dumps(summary, indent=1) + "\n")
-    return 0 if summary["range_outcome"] == "VERIFIED" else 2
+    return code
 
 
 if __name__ == "__main__":

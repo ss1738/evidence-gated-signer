@@ -1,8 +1,16 @@
 # Findings: shadow verification run 1 (2026-12-01)
 
-Machine-readable results: `shadow/results/mainnet_run1_summary.json`. The configuration
-(`shadow/configs/mainnet_run1.json`, SHA-256 `1d8db6fa…adffd`) was committed in `cffdf6f` before any evidence was
-collected.
+> In one recorded Ethereum mainnet range, all 16 published checkpoints matched the reconstructed values and
+> configured signer.
+
+Machine-readable results: `shadow/results/mainnet_run1_summary.json` (`run_status: COMPLETE_MATCH`). The
+configuration (`shadow/configs/mainnet_run1.json`, SHA-256 `1d8db6fa…adffd`) was committed in `cffdf6f` before any
+evidence was collected.
+
+The summary was later regenerated **offline from the same cached evidence**, after review changes added explicit run
+status and exit codes. Its evidence-file SHA-256 values are identical to those recorded at collection. Only
+`local_verification_seconds` changed (0.075 s → 0.077 s). No new live data was collected. The cached evidence is not
+in this repository; see README, "What is needed to reproduce it".
 
 ## Setup
 
@@ -43,9 +51,23 @@ collected.
 | **Trusted, not verified** | The anchor (provider agreement); the host running the tool; the choice of expected signer |
 | **Untrusted and only compared** | Validator checkpoint files; the RPC-reported block hash (a consistency check) |
 
+## Review corrections (before publication)
+
+These defects in the original exit and summary reporting were corrected, each with a regression test that fails on
+the earlier code:
+- `replay` exited 0 whenever the range verified, even with disagreements, signature failures, unavailable
+  checkpoints, or evidence that had changed since collection.
+- A range-level failure was recorded as a count of 1 in the per-index outcome table.
+- `collect` always exited 0.
+- A range with zero insertions would have been labelled `INVALID_EVIDENCE`.
+
+The run-1 outcome was unaffected: 16/16 `VERIFIED_MATCH`.
+
 ## Limitations
 
 - One run, one hook, one validator, 150 blocks.
+- Reproducing these exact numbers needs the cached evidence (not distributed) or a fresh collection, which depends on
+  endpoints still serving proofs at blocks 26535037 and 26535187.
 - Header support covers exactly one schema, and will reject the next fork that changes headers.
 - Proofs at B0 came from an archive-serving public endpoint. An operator's own reth node defaults to a proof window of
   0; geth can't build proofs from its historical state (see the integration note).

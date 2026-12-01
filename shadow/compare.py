@@ -107,6 +107,10 @@ def verify_collected_range(cfg, headers_json, proofs, raw_logs):
                          f"{e.code}: {e.detail}") from None
     except (KeyError, TypeError, ValueError) as e:
         raise RangeError("INVALID_EVIDENCE", f"malformed proof: {type(e).__name__}") from None
+    if c1 == c0:
+        raise RangeError("UNAVAILABLE", "no insertions in range: nothing to compare")
+    if c1 < c0:
+        raise RangeError("INVALID_EVIDENCE", "proven count decreased between B0 and B1")
     leaves, log_info = normalize_logs(raw_logs, cfg["hook"], cfg["b0"], cfg["b1"], c0, c1)
     try:
         v = H.verify_range(headers, cfg["b0"], cfg["b1"], proofs, leaves, anchor, cfg["hook"], cfg["code_hash"])
@@ -173,13 +177,41 @@ def compare_checkpoint(raw, index, derived_root, derived_leaf, cfg):
     return "VERIFIED_MATCH", []
 
 
+EXIT_CODES = {"COMPLETE_MATCH": 0, "FINDINGS": 1, "INCOMPLETE": 2, "UNAVAILABLE": 2, "UNSUPPORTED": 2,
+              "INVALID_EVIDENCE": 3, "INPUT_MISMATCH": 3}
+
+
+def run_status(summary, inputs_ok=True):
+    """One status for the whole run, and its exit code. Only COMPLETE_MATCH exits 0.
+
+    COMPLETE_MATCH    range verified and every inserted index is VERIFIED_MATCH
+    FINDINGS          range verified; at least one CHECKPOINT_DISAGREEMENT or SIGNATURE_FAILURE (takes precedence)
+    INCOMPLETE        range verified; at least one index UNAVAILABLE or UNSUPPORTED
+    UNAVAILABLE / UNSUPPORTED / INVALID_EVIDENCE   range-level outcome; nothing compared
+    INPUT_MISMATCH    evidence files or configuration differ from what the collection manifest recorded
+    """
+    if not inputs_ok:
+        status = "INPUT_MISMATCH"
+    elif summary["range_outcome"] != "VERIFIED":
+        status = summary["range_outcome"]
+    else:
+        c = summary["counts"]
+        if c["CHECKPOINT_DISAGREEMENT"] or c["SIGNATURE_FAILURE"]:
+            status = "FINDINGS"
+        elif c["VERIFIED_MATCH"] == summary["insertions"]:
+            status = "COMPLETE_MATCH"
+        else:
+            status = "INCOMPLETE"
+    return status, EXIT_CODES[status]
+
+
 def evaluate(cfg, headers_json, proofs, raw_logs, checkpoints):
     """checkpoints: {index: bytes | None}. Returns a summary dict; never raises on evidence problems."""
     try:
         v = verify_collected_range(cfg, headers_json, proofs, raw_logs)
-    except RangeError as e:
+    except RangeError as e:  # per-index counts stay zero: nothing was compared
         return dict(range_outcome=e.outcome, range_reason=e.reason, results=[],
-                    counts={o: 0 for o in OUTCOMES} | {e.outcome: 1}, note="range-level outcome; no comparison")
+                    counts={o: 0 for o in OUTCOMES}, note="range-level outcome; no checkpoint was compared")
     results = []
     for idx in range(v["c0"], v["c1"]):
         root_, leaf = v["inter"][idx]

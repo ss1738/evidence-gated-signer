@@ -5,6 +5,9 @@
 Everything collected is untrusted input for shadow.replay: block JSON, eth_getProof results, InsertedIntoTree logs and
 the validator's published checkpoint files. Bounded: request budget, timeouts, response-size limits, small retry
 policy. Failures are recorded as unavailability, never as misconduct.
+
+Exit codes: 0 when headers, proofs, logs and every expected checkpoint file were obtained; 2 otherwise
+(manifest.json then has "complete": false).
 """
 from __future__ import annotations
 
@@ -116,7 +119,11 @@ def main(argv=None):
     except BudgetExceeded as e:
         status["budget"] = str(e)
     files = sorted(p for p in out.rglob("*.json") if p.name != "manifest.json")
+    cp_status = status.get("checkpoints", {})
+    complete = (all(status.get(k) == "ok" for k in ("headers", "proofs", "logs")) and "budget" not in status
+                and bool(cp_status) and all(v == "found" for v in cp_status.values()))
     manifest = dict(
+        complete=complete,
         config_sha256=sha256(a.config), started=started,
         finished=time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
         acquisition_seconds=round(time.monotonic() - t0, 2), status=status, provider_attempts=attempts,
@@ -130,7 +137,11 @@ def main(argv=None):
     print(f"collected into {out}: headers={status.get('headers')} proofs={status.get('proofs')} "
           f"logs={status.get('logs')} checkpoints found {found}/{len(status.get('checkpoints', {}))}; "
           f"{len(c.log)} requests in {manifest['acquisition_seconds']} s")
+    if not complete:
+        print("COLLECTION INCOMPLETE (exit 2): some evidence or checkpoints were not obtained; "
+              "replay will report UNAVAILABLE where applicable")
+    return 0 if complete else 2
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())

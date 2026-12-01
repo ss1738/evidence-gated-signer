@@ -1,4 +1,6 @@
 {
+ "run_status": "COMPLETE_MATCH",
+ "exit_code": 0,
  "config": {
   "b0": 26535037,
   "b1": 26535187,
@@ -196,7 +198,7 @@
    }
   ]
  },
- "local_verification_seconds": 0.078,
+ "local_verification_seconds": 0.077,
  "range_outcome": "VERIFIED",
  "c0": 332606,
  "c1": 332622,
