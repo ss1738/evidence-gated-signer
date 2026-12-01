@@ -25,6 +25,11 @@ python3 -m venv .venv
 
 `--altered-leaf` prints `REJECTED (END_STATE): replayed frontier != proven B1 frontier` and `signing calls: 0`.
 
+**Troubleshooting:** if no pre-built wheel matches your Python version, pip builds that dependency from its
+hash-pinned source distribution, which needs a C compiler. In one fresh-clone check on Python 3.15.0 (macOS arm64),
+`ckzg` was built this way and installation succeeded. Python 3.12 remains the stated requirement; other versions are
+not supported claims.
+
 ## What the guarantee is, and is not
 
 **Trusted anchor.** The configuration fixes one Ethereum block (number, hash). For the bundled fixture, that block's
@@ -132,6 +137,12 @@ The upstream vectors check the same format on synthetic inputs.
 Consensus or light-client verification; anchor updates or rollback protection; host isolation or enclaves;
 production key support; Hyperlane agent integration (the agent's signer interface takes a bare hash); other chains or
 hooks; any policy language. One recorded 3-leaf range is the only mainnet fixture.
+
+## Experimental: read-only shadow verification
+
+`shadow/` is an **experimental** diagnostic, outside the v0.1.0 interface. It collects live evidence for a bounded
+range, verifies it with the released verifier, and compares the result with a validator's published checkpoints. It
+never signs. See `shadow/README.md`.
 
 ## Development and review status
 
