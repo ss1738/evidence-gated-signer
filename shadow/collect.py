@@ -55,6 +55,8 @@ def main(argv=None):
     out = Path(a.out).expanduser().resolve()
     if out.is_relative_to(REPO.resolve()):
         raise SystemExit("refusing to write collected material inside the repository")
+    if out.exists() and any(out.iterdir()):
+        raise SystemExit(f"refusing to collect into a non-empty directory ({out}); use a new directory per run")
     (out / "checkpoints").mkdir(parents=True, exist_ok=True)
     cfg = json.loads(Path(a.config).read_text())
     b0, b1, anchor_n = cfg["b0"], cfg["b1"], cfg["anchor"]["number"]
@@ -99,12 +101,13 @@ def main(argv=None):
         status["logs"] = "ok" if logs is not None else "unavailable"
         (out / "logs.json").write_text(json.dumps(logs))
         # 4. published checkpoints for the indices the (untrusted) proof values indicate
-        idx = []
+        idx, expected_known = [], False  # indices from RPC-reported proof values (untrusted; replay re-derives)
         if len(proofs) == 2:
             cnt = lambda p: int(next(s["value"] for s in p["storageProof"] if int(s["key"], 16) == 135), 16)  # noqa
             c0, c1 = cnt(proofs[str(b0)]), cnt(proofs[str(b1)])
             if 0 <= c1 - c0 <= 2000:
-                idx = list(range(c0, c1))
+                idx, expected_known = list(range(c0, c1)), True
+        status["checkpoints_expected"] = len(idx) if expected_known else None
         cps = {}
         for i in idx:
             try:
@@ -121,7 +124,8 @@ def main(argv=None):
     files = sorted(p for p in out.rglob("*.json") if p.name != "manifest.json")
     cp_status = status.get("checkpoints", {})
     complete = (all(status.get(k) == "ok" for k in ("headers", "proofs", "logs")) and "budget" not in status
-                and bool(cp_status) and all(v == "found" for v in cp_status.values()))
+                and status.get("checkpoints_expected") is not None
+                and all(v == "found" for v in cp_status.values()))
     manifest = dict(
         complete=complete,
         config_sha256=sha256(a.config), started=started,

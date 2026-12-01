@@ -1,7 +1,11 @@
 """Offline shadow demo on distributable material (recorded v0.1.0 evidence + SYNTHETIC checkpoints and log metadata).
 
-  python3 -m shadow.demo            # exit 0: 3 x VERIFIED_MATCH
-  python3 -m shadow.demo --tamper   # one published root altered and one checkpoint removed; exit 0, mixed outcomes
+  python3 -m shadow.demo            # 3 x VERIFIED_MATCH
+  python3 -m shadow.demo --tamper   # one published root altered and one checkpoint removed: the demo SHOWS detection
+
+The demo's exit status is 0 whenever the demonstration ran: with --tamper it is a successful demonstration that
+tampering is detected. It is NOT a verification verdict. For automation, use `python3 -m shadow.replay`, whose exit
+code is the verification outcome (0 only for COMPLETE_MATCH).
 """
 import argparse
 import json
@@ -29,6 +33,8 @@ def main(argv=None):
     for r in s["results"]:
         print(f"  index {r['index']}: {r['outcome']}" + (f" ({'; '.join(r['reasons'])})" if r["reasons"] else ""))
     print("outcomes: " + ", ".join(f"{o}={s['counts'][o]}" for o in OUTCOMES))
+    print("DEMO exit 0 = the demonstration ran (not a verification verdict); use shadow.replay exit codes for "
+          "automation")
     return 0
 
 

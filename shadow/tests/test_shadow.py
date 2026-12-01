@@ -327,7 +327,7 @@ def test_offline_replay_end_to_end(tmp_path):
     out = tmp_path / "summary.json"
     assert replay.main(["--config", str(cfg_path), "--evidence", str(tmp_path / "ev"), "--summary", str(out)]) == 0
     s = json.loads(out.read_text())
-    assert s["counts"]["VERIFIED_MATCH"] == 3 and s["evidence_integrity_ok"] and s["config_sha256_matches_collection"]
+    assert s["counts"]["VERIFIED_MATCH"] == 3 and s["inputs_bound_to_manifest"] and s["input_problems"] == []
 
 
 # ---------------------------------------------------------------- the adapter never signs
@@ -374,11 +374,23 @@ def test_range_failure_leaves_per_index_counts_at_zero():
     assert C.run_status(s) == ("UNAVAILABLE", 2)
 
 
-def test_zero_insertions_is_unavailable_not_invalid_evidence():
-    cfg, headers, proofs, _, cps = case()
-    cfg["b0"] = cfg["b1"]
-    s = run(cfg, headers, {str(cfg["b1"]): proofs[str(cfg["b1"])]}, [], cps)
-    assert s["range_outcome"] == "UNAVAILABLE" and "no insertions" in s["range_reason"]
+def _empty_range():
+    cfg, headers, proofs, logs, cps = case()
+    cfg["b0"] = cfg["b1"]  # same block at both ends: an authenticated range with no insertions
+    return cfg, headers, {str(cfg["b1"]): proofs[str(cfg["b1"])]}, logs, cps
+
+
+def test_empty_range_is_verified_empty_not_missing_evidence():
+    cfg, headers, proofs, _, cps = _empty_range()
+    s = run(cfg, headers, proofs, [], cps)
+    assert s["range_outcome"] == "VERIFIED_EMPTY" and s["insertions"] == 0 and s["results"] == []
+    assert C.run_status(s) == ("NO_INSERTIONS", 2)  # nothing compared: not agreement, not success
+
+
+def test_empty_range_with_stray_logs_is_invalid_and_missing_logs_unavailable():
+    cfg, headers, proofs, logs, cps = _empty_range()
+    assert run(cfg, headers, proofs, logs, cps)["range_outcome"] == "INVALID_EVIDENCE"
+    assert run(cfg, headers, proofs, None, cps)["range_outcome"] == "UNAVAILABLE"
 
 
 def _replay_case(tmp_path, mutate):
@@ -454,3 +466,79 @@ def test_collect_reports_incomplete_with_exit_2(tmp_path, monkeypatch):
     assert collect.main(["--config", str(cfg_path), "--out", str(tmp_path / "out")]) == 2
     m = json.loads((tmp_path / "out" / "manifest.json").read_text())
     assert m["complete"] is False and m["status"]["headers"] == "unavailable"
+
+
+# ---------------------------------------------------------------- adversarial review regressions
+def _evidence_dir(tmp_path, cps_at_collection=None, name="ev"):
+    cfg, headers, proofs, logs, cps = case()
+    cfg_path = tmp_path / "cfg.json"
+    cfg_path.write_text(json.dumps(cfg))
+    use = cps if cps_at_collection is None else cps_at_collection(dict(cps))
+    _write_evidence(tmp_path / name, headers, proofs, logs, use, cfg_path)
+    return cfg_path, tmp_path / name, cps
+
+
+def _replay(cfg_path, ev, out):
+    from shadow import replay
+    code = replay.main(["--config", str(cfg_path), "--evidence", str(ev), "--summary", str(out)])
+    return code, json.loads(out.read_text())
+
+
+def test_checkpoint_added_after_collection_is_not_used(tmp_path):
+    idx = sorted(case()[4])[1]
+    cfg_path, ev, cps = _evidence_dir(tmp_path, lambda c: {**c, idx: None})  # missing when collected
+    (ev / "checkpoints" / f"checkpoint_{idx}_with_id.json").write_bytes(cps[idx])  # genuine file added later
+    code, s = _replay(cfg_path, ev, tmp_path / "s.json")
+    assert (code, s["run_status"]) == (3, "INPUT_MISMATCH")
+    assert any("not in manifest" in p for p in s["input_problems"])
+
+
+def test_failed_replay_replaces_stale_successful_summary(tmp_path):
+    cfg_path, ev, _ = _evidence_dir(tmp_path)
+    out = tmp_path / "s.json"
+    assert _replay(cfg_path, ev, out)[1]["run_status"] == "COMPLETE_MATCH"
+    (ev / "manifest.json").unlink()  # e.g. interrupted collection
+    code, s = _replay(cfg_path, ev, out)
+    assert (code, s["run_status"]) == (4, "REPLAY_ERROR")  # never exit 1 (FINDINGS) and never the stale summary
+
+
+def test_usage_error_does_not_use_a_verification_exit_code():
+    from shadow import replay
+    with pytest.raises(SystemExit) as e:
+        replay.main(["--config", "x.json"])  # missing --evidence
+    assert e.value.code == 4
+
+
+@pytest.mark.parametrize("name", ["checkpoint_x_with_id.json", "checkpoint_0332574_with_id.json",
+                                  "checkpoint_332574_with_id.json.bak"])
+def test_non_canonical_checkpoint_files_are_input_mismatch(tmp_path, name):
+    cfg_path, ev, cps = _evidence_dir(tmp_path)
+    bad = json.loads(cps[sorted(cps)[0]])
+    bad["value"]["checkpoint"]["root"] = "0x" + "11" * 32
+    (ev / "checkpoints" / name).write_text(json.dumps(bad))
+    code, s = _replay(cfg_path, ev, tmp_path / "s.json")
+    assert (code, s["run_status"]) == (3, "INPUT_MISMATCH")
+
+
+def test_manifest_rewritten_after_editing_evidence_still_fails_verification(tmp_path):
+    """Recomputing manifest hashes gives consistency, not authenticity: proofs and signatures still decide."""
+    cfg, headers, proofs, logs, cps = case()
+    d = logs[1]["data"]
+    logs[1]["data"] = d[:65] + ("0" if d[65] != "0" else "1") + d[66:]
+    cfg_path = tmp_path / "cfg.json"
+    cfg_path.write_text(json.dumps(cfg))
+    _write_evidence(tmp_path / "ev", headers, proofs, logs, cps, cfg_path)  # manifest hashes match the edit
+    code, s = _replay(cfg_path, tmp_path / "ev", tmp_path / "s.json")
+    assert (code, s["run_status"]) == (3, "INVALID_EVIDENCE") and s["inputs_bound_to_manifest"]
+
+
+def test_collect_refuses_non_empty_output_directory(tmp_path):
+    from shadow import collect
+    out = tmp_path / "out"
+    (out / "checkpoints").mkdir(parents=True)
+    (out / "checkpoints" / "checkpoint_1_with_id.json").write_text("{}")  # stale file from an earlier run
+    cfg, *_ = case()
+    (tmp_path / "cfg.json").write_text(json.dumps(cfg))
+    with pytest.raises(SystemExit):
+        collect.main(["--config", str(tmp_path / "cfg.json"), "--out", str(out)])
+    assert sorted(p.name for p in out.rglob("*") if p.is_file()) == ["checkpoint_1_with_id.json"]

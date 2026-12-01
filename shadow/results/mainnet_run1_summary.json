@@ -20,8 +20,9 @@
   "checkpoint_base_url": "https://hyperlane-mainnet3-ethereum-validator-0.s3.us-east-1.amazonaws.com"
  },
  "config_sha256": "1d8db6fa67b41fa6d75e5ba450184fa82f53ff86c0aef3861131fe50cd8adffd",
- "config_sha256_matches_collection": true,
- "evidence_integrity_ok": true,
+ "manifest_sha256": "15d1c2b8a0d57478b54566b41a1bd5ac9c98e21b0bbc64619c0d3efde31038c7",
+ "input_problems": [],
+ "inputs_bound_to_manifest": true,
  "evidence_bytes": 4089732,
  "evidence_files": {
   "checkpoints/checkpoint_332606_with_id.json": {
@@ -114,6 +115,7 @@
  "acquisition": {
   "started": "2026-12-01T12:27:34Z",
   "seconds": 24.62,
+  "complete": null,
   "requests": 27,
   "by_host": {
    "ethereum-rpc.publicnode.com": {
@@ -198,7 +200,7 @@
    }
   ]
  },
- "local_verification_seconds": 0.077,
+ "local_verification_seconds": 0.076,
  "range_outcome": "VERIFIED",
  "c0": 332606,
  "c1": 332622,

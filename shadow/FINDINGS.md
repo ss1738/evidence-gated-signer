@@ -63,6 +63,42 @@ the earlier code:
 
 The run-1 outcome was unaffected: 16/16 `VERIFIED_MATCH`.
 
+## Adversarial review (2026-12-01; not an independent security audit)
+
+**Demonstrated and fixed.** Each has a regression test that fails on `eb28637` and passes now.
+
+1. **Inputs were not bound to the collection.** `replay` loaded every checkpoint file found on disk. A file added
+   after collection (for example, one missing when collected, or left over from another run) was used, and the run
+   could report `COMPLETE_MATCH` with integrity reported OK. The signature check still applied, so this could not
+   accept a forged checkpoint. It could turn an incomplete collection into a complete-looking one. Now only
+   manifest-listed files are used, and any extra, missing or non-canonical file is `INPUT_MISMATCH`.
+2. **A failed replay looked like findings and left stale success behind.** An exception (for example, no manifest
+   after an interrupted collection) exited 1, the code documented for `FINDINGS`, and left the previous
+   `COMPLETE_MATCH` summary on disk. Now the old summary is removed first, and failures write `REPLAY_ERROR` and exit
+   4. Usage errors also exit 4.
+3. **Non-canonical checkpoint filenames** crashed the replay (`checkpoint_x_…`), or silently collided with a canonical
+   file (`checkpoint_0332574_…`), so the result depended on file-listing order. Now they are `INPUT_MISMATCH`.
+4. **An empty range was reported as `UNAVAILABLE`**, mixing it up with missing evidence, and stray logs were ignored.
+   Now an authenticated empty range is `VERIFIED_EMPTY` / `NO_INSERTIONS` (exit 2: nothing compared, not agreement),
+   and stray logs make it `INVALID_EVIDENCE`.
+5. **`collect` reused a non-empty output directory**, so stale files from an earlier run survived. It now refuses.
+
+**Checked, and not a defect** (attempts in the review notes):
+- Evidence edited and manifest hashes recomputed → `INVALID_EVIDENCE` or `FINDINGS`: the proofs and signatures still
+  decide (tested).
+- A configuration from another run → `INPUT_MISMATCH`.
+- Insertions in the same block and transaction → verified.
+- The B0/B1 boundaries: logs must lie in (B0, B1]; c0 is the count *after* block B0 (post-state), and index k uses the
+  root after leaf k.
+
+**Documented limitations (trust model), not bypasses:**
+- `config.chain_id` is descriptive, because chain identity comes only from the anchor.
+- A configuration that is internally consistent but names the wrong signer, hook or anchor verifies what it names.
+- Someone who controls the host or the configuration can make the tool report anything.
+
+The run-1 summary was regenerated offline under the stricter binding. The evidence hashes and per-index results are
+unchanged, and its status is still `COMPLETE_MATCH`.
+
 ## Limitations
 
 - One run, one hook, one validator, 150 blocks.

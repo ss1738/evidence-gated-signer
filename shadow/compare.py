@@ -10,6 +10,9 @@ Outcomes, per inserted index:
   INVALID_EVIDENCE         the supplied chain evidence failed verification, so nothing is compared.
   UNAVAILABLE              required evidence or the checkpoint file could not be obtained or parsed. This is not
                            evidence of validator misconduct.
+A verified range with no insertions has range_outcome VERIFIED_EMPTY and run status NO_INSERTIONS: nothing was
+compared, so it is not evidence of agreement. config["chain_id"] is descriptive only: chain identity comes solely
+from the trusted anchor hash.
   UNSUPPORTED              the header schema or deployment (codeHash) is outside implemented support.
 """
 from __future__ import annotations
@@ -101,17 +104,17 @@ def verify_collected_range(cfg, headers_json, proofs, raw_logs):
         if cfg["b0"] not in roots or cfg["b1"] not in roots:
             raise RangeError("INVALID_EVIDENCE", "B0/B1 not in the authenticated header chain")
         c0, _ = H.proven_state(roots[cfg["b0"]], proofs[str(cfg["b0"])], cfg["hook"], cfg["code_hash"])
-        c1, _ = H.proven_state(roots[cfg["b1"]], proofs[str(cfg["b1"])], cfg["hook"], cfg["code_hash"])
+        c1, f1 = H.proven_state(roots[cfg["b1"]], proofs[str(cfg["b1"])], cfg["hook"], cfg["code_hash"])
     except H.Fail as e:
         raise RangeError("UNSUPPORTED" if e.code in ("UNSUPPORTED_HEADER", "WRONG_CODE") else "INVALID_EVIDENCE",
                          f"{e.code}: {e.detail}") from None
     except (KeyError, TypeError, ValueError) as e:
         raise RangeError("INVALID_EVIDENCE", f"malformed proof: {type(e).__name__}") from None
-    if c1 == c0:
-        raise RangeError("UNAVAILABLE", "no insertions in range: nothing to compare")
     if c1 < c0:
         raise RangeError("INVALID_EVIDENCE", "proven count decreased between B0 and B1")
     leaves, log_info = normalize_logs(raw_logs, cfg["hook"], cfg["b0"], cfg["b1"], c0, c1)
+    if c1 == c0:  # authenticated empty range; the (empty) log set was checked against it above
+        return dict(c0=c0, c1=c1, inter={}, end_root=H.root(f1, c1), log_info=log_info, headers=len(headers))
     try:
         v = H.verify_range(headers, cfg["b0"], cfg["b1"], proofs, leaves, anchor, cfg["hook"], cfg["code_hash"])
     except H.Fail as e:
@@ -178,7 +181,7 @@ def compare_checkpoint(raw, index, derived_root, derived_leaf, cfg):
 
 
 EXIT_CODES = {"COMPLETE_MATCH": 0, "FINDINGS": 1, "INCOMPLETE": 2, "UNAVAILABLE": 2, "UNSUPPORTED": 2,
-              "INVALID_EVIDENCE": 3, "INPUT_MISMATCH": 3}
+              "NO_INSERTIONS": 2, "INVALID_EVIDENCE": 3, "INPUT_MISMATCH": 3}
 
 
 def run_status(summary, inputs_ok=True):
@@ -188,10 +191,13 @@ def run_status(summary, inputs_ok=True):
     FINDINGS          range verified; at least one CHECKPOINT_DISAGREEMENT or SIGNATURE_FAILURE (takes precedence)
     INCOMPLETE        range verified; at least one index UNAVAILABLE or UNSUPPORTED
     UNAVAILABLE / UNSUPPORTED / INVALID_EVIDENCE   range-level outcome; nothing compared
+    NO_INSERTIONS     the range verified and is empty: nothing was compared (not evidence of agreement)
     INPUT_MISMATCH    evidence files or configuration differ from what the collection manifest recorded
     """
     if not inputs_ok:
         status = "INPUT_MISMATCH"
+    elif summary["range_outcome"] == "VERIFIED_EMPTY":
+        status = "NO_INSERTIONS"
     elif summary["range_outcome"] != "VERIFIED":
         status = summary["range_outcome"]
     else:
@@ -219,7 +225,7 @@ def evaluate(cfg, headers_json, proofs, raw_logs, checkpoints):
         results.append(dict(index=idx, outcome=outcome, reasons=reasons, derived_root="0x" + root_.hex(),
                             derived_message_id="0x" + leaf.hex()))
     counts = {o: sum(r["outcome"] == o for r in results) for o in OUTCOMES}
-    return dict(range_outcome="VERIFIED", c0=v["c0"], c1=v["c1"], insertions=v["c1"] - v["c0"],
+    return dict(range_outcome="VERIFIED" if v["c1"] > v["c0"] else "VERIFIED_EMPTY", c0=v["c0"], c1=v["c1"], insertions=v["c1"] - v["c0"],
                 headers=v["headers"], log_info=v["log_info"], end_root="0x" + v["end_root"].hex(),
                 checkpoints_found=sum(checkpoints.get(i) is not None for i in range(v["c0"], v["c1"])),
                 counts=counts, results=results)

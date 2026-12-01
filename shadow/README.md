@@ -49,8 +49,8 @@ python3 -m shadow.replay --config shadow/configs/<name>.json --evidence ~/.cache
 
 ```
 python3 -m shadow.demo                 # exit 0; 3 x VERIFIED_MATCH
-python3 -m shadow.demo --tamper        # CHECKPOINT_DISAGREEMENT, UNAVAILABLE, VERIFIED_MATCH (demo exits 0)
-python3 -m pytest shadow/tests         # 49 tests; Python socket connections blocked during tests
+python3 -m shadow.demo --tamper        # shows CHECKPOINT_DISAGREEMENT + UNAVAILABLE; exit 0 = demo ran, not a verdict
+python3 -m pytest shadow/tests         # 58 tests; Python socket connections blocked during tests
 python3 -m pytest                      # the released suite, unchanged (80 tests)
 ```
 
@@ -64,24 +64,53 @@ Use the repository's venv (`pip install --require-hashes -r requirements.lock`).
 | `CHECKPOINT_DISAGREEMENT` | They disagree on a value, including an embedded index that differs from the requested one |
 | `SIGNATURE_FAILURE` | The values agree, but the signature is malformed, high-s, inconsistent, or recovers to another address |
 | `INVALID_EVIDENCE` | The chain evidence failed verification, so nothing is compared |
-| `UNAVAILABLE` | Evidence or a checkpoint file could not be obtained or parsed, or the range has no insertions. **Not evidence of misconduct** |
+| `UNAVAILABLE` | Evidence or a checkpoint file could not be obtained or parsed. **Not evidence of misconduct** |
 | `UNSUPPORTED` | The header schema or deployment (codeHash) is outside implemented support |
 
 A range-level failure leaves every per-index count at 0 and sets `range_outcome` and `range_reason`.
 
-## Run status and exit codes
+**An authenticated range with no insertions** has `range_outcome: VERIFIED_EMPTY` and run status `NO_INSERTIONS`.
+Its log set must also be empty; stray logs make it `INVALID_EVIDENCE`. Nothing was compared, so it is not evidence of
+agreement.
 
-`replay` always writes its summary, with `run_status` and `exit_code` fields. Only a complete match exits 0.
+## Input binding
+
+`replay` uses **only** the files the collection manifest lists, and the evidence directory must contain exactly
+those:
+- `headers.json`, `proofs.json` and `logs.json`;
+- checkpoint files named `checkpoints/checkpoint_<index>_with_id.json`.
+
+Each file must hash to its manifest value, and the config must hash to the manifest's `config_sha256`. An extra file
+(for example, a checkpoint added after collection), a missing or non-canonically named file, or a changed hash all
+give `INPUT_MISMATCH`, and nothing is evaluated.
+
+The manifest gives **consistency, not authenticity**. Someone who edits the evidence and recomputes the manifest still
+can't pass: the headers must chain to the configured anchor, the proofs must verify, and the signatures must recover
+to the configured signer (tested).
+
+`config.chain_id` is descriptive. Chain identity comes only from the trusted anchor hash.
+
+## Run status and exit codes (`replay`)
+
+If `--summary` is given, any existing file at that path is removed first, and a summary is always written, even when
+the replay itself fails. Only a complete match exits 0. **Automation should use `replay`'s exit code.**
 
 | Exit | `run_status` | When |
 |---|---|---|
 | 0 | `COMPLETE_MATCH` | The range verified and **every** inserted index is `VERIFIED_MATCH` |
 | 1 | `FINDINGS` | The range verified, and at least one `CHECKPOINT_DISAGREEMENT` or `SIGNATURE_FAILURE` (takes precedence over incompleteness) |
-| 2 | `INCOMPLETE`, `UNAVAILABLE`, `UNSUPPORTED` | Some or all of the range could not be compared |
-| 3 | `INVALID_EVIDENCE`, `INPUT_MISMATCH` | The evidence failed verification, or the evidence files or configuration differ from the collection manifest |
+| 2 | `INCOMPLETE`, `UNAVAILABLE`, `UNSUPPORTED`, `NO_INSERTIONS` | Some or all of the range was not compared |
+| 3 | `INVALID_EVIDENCE`, `INPUT_MISMATCH` | The evidence failed verification, or the inputs aren't exactly the collected ones |
+| 4 | `REPLAY_ERROR` | Usage error, or the replay itself failed (missing manifest, unreadable or malformed files). Never a verification verdict |
 
-`collect` exits 0 only when headers, proofs, logs and every expected checkpoint file were obtained. Otherwise it
-exits 2, and its manifest has `"complete": false`.
+**`collect`:**
+- exits 0 only when headers, proofs, logs and every expected checkpoint file were obtained;
+- otherwise exits 2, with `"complete": false` in its manifest;
+- refuses (non-zero exit, nothing written) an output directory inside the repository or one that isn't empty, so runs
+  can't mix.
+
+**`demo`** exits 0 whenever the demonstration ran. With `--tamper`, exit 0 means detection was successfully
+*demonstrated*. It is not a verification verdict.
 
 ## Components
 
@@ -92,7 +121,7 @@ exits 2, and its manifest has `"complete": false`.
 | `net.py` | Bounded HTTP client; records every attempt | yes |
 | `header.py` | JSON → RLP for exactly one schema, `ethereum-mainnet-prague-21`; anything else → `Unsupported` | no |
 | `compare.py` | Log normalisation, range verification via `evsigner.hyperlane`, per-index comparison, run status | no |
-| `replay.py` | Offline driver; checks evidence and config hashes against the collection manifest | no |
+| `replay.py` | Offline driver; binds inputs to exactly the collection manifest; always writes a status-bearing summary | no |
 | `synthetic.py`, `demo.py` | SYNTHETIC offline material and demo | no |
 
 The adapter modules contain no signing API references, and a test runs them with every signing entry point rigged
