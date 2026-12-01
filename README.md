@@ -133,6 +133,11 @@ Consensus or light-client verification; anchor updates or rollback protection; h
 production key support; Hyperlane agent integration (the agent's signer interface takes a bare hash); other chains or
 hooks; any policy language. One recorded 3-leaf range is the only mainnet fixture.
 
+## Development and review status
+
+Developed with AI assistance. Validation includes the documented tests and recorded fixtures. This project has not
+undergone an independent security audit.
+
 ## Layout
 
 ```
