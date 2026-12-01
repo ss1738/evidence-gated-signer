@@ -1,0 +1,28 @@
+{
+ "experiment": "hyperlane-shadow-verification",
+ "header_schema": "ethereum-mainnet-prague-21",
+ "chain_id": 1,
+ "origin_domain": 1,
+ "hook": "0x48e6c30b97748d1e2e03bf3e9fbe3890ca5f8cca",
+ "code_hash": "0x58e2f8b90f45a9ec231e27271194d705eb41a04cc3f36859f2aed282a5bbbfbe",
+ "b0": 26535037,
+ "b1": 26535187,
+ "anchor": {
+  "number": 26535187,
+  "hash": "0x6180850298c3eac3ab7646c37eaee9e09674fa84d3e8c074d23c008c532a4012",
+  "source": [
+   "https://ethereum-rpc.publicnode.com",
+   "https://eth.drpc.org"
+  ],
+  "trust_basis": "'finalized' tag block; number and hash equal on both providers at fix time. Provider agreement only; NOT consensus verification."
+ },
+ "code_hash_basis": "evsigner v0.1.0 pin; Sourcify full match (solc 0.8.19)",
+ "validator": {
+  "checkpoint_base_url": "https://hyperlane-mainnet3-ethereum-validator-0.s3.us-east-1.amazonaws.com",
+  "announced_location": "s3://hyperlane-mainnet3-ethereum-validator-0/us-east-1",
+  "expected_signer": "0x03c842db86A6A3E524D4a6615390c1Ea8E2b9541",
+  "expected_signer_basis": "chosen by the experimenter; its ValidatorAnnounce entry (0xCe74905e51497b4adD3639366708b821dcBcff96, unauthenticated eth_call at block 26535187 via https://ethereum-rpc.publicnode.com) lists this location. Not evidence of set membership."
+ },
+ "fixed_at_unix": 1796128040,
+ "fixing_requests": 5
+}
