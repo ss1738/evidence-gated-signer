@@ -1,0 +1,40 @@
+{
+ "_source": {
+  "repository": "https://github.com/hyperlane-xyz/hyperlane-monorepo",
+  "commit": "5e9627d65c18ed4c6f4e4c98ab223b8b22d5fc67",
+  "path": "rust/sealevel/libraries/multisig-ism/src/test_data.rs",
+  "license": "Apache-2.0 (repository LICENSE.md; copy in LICENSES/Apache-2.0-hyperlane-monorepo.md)",
+  "changes": "Values transcribed from Rust source and comments into JSON. The upstream test private keys in the comments are deliberately NOT copied; only addresses, the documented signing_hash and the signatures are included."
+ },
+ "message": {
+  "version": 3,
+  "nonce": 69,
+  "origin": 1234,
+  "sender": "0xafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafaf",
+  "destination": 4321,
+  "recipient": "0xbebebebebebebebebebebebebebebebebebebebebebebebebebebebebebebebe",
+  "body": "0x00010203040506070809"
+ },
+ "checkpoint": {
+  "merkle_tree_hook_address": "0xabababababababababababababababababababababababababababababababab",
+  "mailbox_domain": 1234,
+  "root": "0xcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcd",
+  "index": 70,
+  "index_note": "upstream sets index = message.nonce + 1"
+ },
+ "signing_hash": "0x3fd308215a20af20b137372f8a69fd336ebf93d57d4076a7c46e13f315255257",
+ "signatures": [
+  {
+   "validator": "0xE3DCDBbc248cE191bDc271f3FCcd0d95911BFC5D",
+   "signature": "0x081d398e1452ae12267f63f224d3037b4bb3f496cb55c14a2076c5e27ed944ad6d8e10d3164bc13b5820846a3f19e013e1c551b67a3c863882f7b951acdab96d1c"
+  },
+  {
+   "validator": "0xb25206874C24733F05CC0dD11924724A8E7175bd",
+   "signature": "0x0c189e25dea6bb93292af16fd0516f3adc8a19556714c0b8d624016175bebcba7a5fe8218dad6fc86faeb8104fad8390ccdec989d992e852553ea6b61fbb2eda1b"
+  },
+  {
+   "validator": "0x28b8d0E2bBfeDe9071F8Ff3DaC9CcE3d3176DBd3",
+   "signature": "0x5493449e8a09c1105195ecf913997de51bd50926a075ad98fe3e845e0a11126b5212a2cd1afdd35a44322146d31f8fa3d179d8a9822637d8db0e2fa8b3d292421b"
+  }
+ ]
+}

@@ -1,0 +1,6 @@
+rlp==5.0.0
+trie==4.0.0
+eth-hash[pycryptodome]==0.8.0
+eth-keys==0.8.0
+eth-account==0.14.0
+pytest==9.2.0

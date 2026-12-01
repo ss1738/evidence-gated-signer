@@ -1,0 +1,15 @@
+{
+ "anchor": {
+  "number": 26534648,
+  "hash": "0x4a38907dec8ff102548d3688eaa9598303a1418e5dfdeb25299a389c6b1fbf29"
+ },
+ "provenance": {
+  "method": "block hash of the 'finalized' tag, equal on two RPC providers at recording time; the header RLP was re-encoded from JSON and its keccak matched both providers' hash",
+  "providers": [
+   "https://ethereum-rpc.publicnode.com",
+   "https://eth.drpc.org"
+  ],
+  "recorded_unix": 1796121801,
+  "warning": "PROVIDER AGREEMENT ONLY. Not consensus or light-client verification. Whoever trusts this file trusts these two providers' view of finality at recording time."
+ }
+}
