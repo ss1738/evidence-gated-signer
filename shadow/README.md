@@ -24,7 +24,7 @@ collection runs only when you invoke it explicitly.
 
 | What | How |
 |---|---|
-| The checking logic, offline | `python3 -m shadow.demo` and `python3 -m pytest shadow/tests` use only material in this repository: the recorded v0.1.0 evidence plus SYNTHETIC log metadata and checkpoints |
+| The checking logic, offline | `.venv/bin/python -m shadow.demo` and `.venv/bin/python -m pytest shadow/tests` (see "Offline commands") use only material in this repository: the recorded v0.1.0 evidence plus SYNTHETIC log metadata and checkpoints |
 | The run-1 numbers themselves | Need the collected evidence, **which is not in this repository**. The validator's checkpoint files have unconfirmed redistribution terms, and the cache is 4.09 MB. The summary lists the SHA-256 of each of the 19 input files. A copy you collect yourself can be checked against those hashes and replayed offline |
 | Re-collecting the same range | `shadow.collect` with `configs/mainnet_run1.json`. It **may not succeed**: it needs `eth_getProof` at blocks 26535037 and 26535187, which most endpoints serve only for recent blocks. Run 1 got them from an archive-serving public endpoint. A failed or partial collection is reported as incomplete, not as a result |
 
@@ -32,11 +32,11 @@ collection runs only when you invoke it explicitly.
 
 ```
 # 1. fix the configuration first (network; a few read-only requests)
-python3 -m shadow.configure --span 150 --validator <address> --out shadow/configs/<name>.json
+.venv/bin/python -m shadow.configure --span 150 --validator <address> --out shadow/configs/<name>.json
 # 2. collect evidence outside the repository (network; bounded)
-python3 -m shadow.collect --config shadow/configs/<name>.json --out ~/.cache/evsigner-shadow/<name>
+.venv/bin/python -m shadow.collect --config shadow/configs/<name>.json --out ~/.cache/evsigner-shadow/<name>
 # 3. verify and compare offline
-python3 -m shadow.replay --config shadow/configs/<name>.json --evidence ~/.cache/evsigner-shadow/<name> \
+.venv/bin/python -m shadow.replay --config shadow/configs/<name>.json --evidence ~/.cache/evsigner-shadow/<name> \
     --summary shadow/results/<name>_summary.json
 ```
 
@@ -45,16 +45,21 @@ python3 -m shadow.replay --config shadow/configs/<name>.json --evidence ~/.cache
 - **The anchor** is the `finalized` block on which two providers agree. That is a trust assumption, not consensus
   verification.
 
-## Offline commands (no network)
+## Offline commands (no network after installation)
+
+From the repository root:
 
 ```
-python3 -m shadow.demo                 # exit 0; 3 x VERIFIED_MATCH
-python3 -m shadow.demo --tamper        # shows CHECKPOINT_DISAGREEMENT + UNAVAILABLE; exit 0 = demo ran, not a verdict
-python3 -m pytest shadow/tests         # 58 tests; Python socket connections blocked during tests
-python3 -m pytest                      # the released suite, unchanged (80 tests)
+python3 -m venv .venv
+.venv/bin/python -m pip install --require-hashes -r requirements.lock   # downloads the pinned packages
+.venv/bin/python -m shadow.demo                 # exit 0; 3 x VERIFIED_MATCH
+.venv/bin/python -m shadow.demo --tamper        # shows CHECKPOINT_DISAGREEMENT + UNAVAILABLE; exit 0 = demo ran, not a verdict
+.venv/bin/python -m pytest shadow/tests         # 58 tests; Python socket connections blocked during tests
+.venv/bin/python -m pytest                      # the released suite, unchanged (80 tests)
 ```
 
-Use the repository's venv (`pip install --require-hashes -r requirements.lock`). Installation downloads packages.
+Use the venv's interpreter as shown. A bare `python3 -m shadow.demo` only works if the venv is activated
+(`source .venv/bin/activate`); otherwise it fails with `ModuleNotFoundError`.
 
 ## Outcomes per inserted index
 
